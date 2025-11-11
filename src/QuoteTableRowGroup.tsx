@@ -1,51 +1,42 @@
-import { useMemo, useContext, type FC } from 'react';
+import { useMemo, useContext, useEffect, type FC } from 'react';
 import QuoteTableRow from './QuoteTableRow';
 
 import type { Quote, QuoteType } from './types';
 import { MaxTotalContext } from './context';
 
-const QuoteTableRowGroup: FC<{ quotes: Quote[]; type: QuoteType }> = ({
-  quotes,
-  type,
-}) => {
+const QuoteTableRowGroup: FC<{ quotes: Quote[]; type: QuoteType }> = ({ quotes, type }) => {
   const { maxTotal, setMaxTotal } = useContext(MaxTotalContext);
 
-  const processedQuotesWithTotals = useMemo<(Quote & { total: number })[]>(() => {
+  const { processedQuotesWithTotals, runningTotal } = useMemo(() => {
     const processedQuotes: (Quote & { total: number })[] = quotes.map((q) => ({
       ...q,
       total: 0,
     }));
-    let runningTotal = 0;
+    let running = 0;
     for (
-      let i = type === 'SELL' ? quotes.length - 1 : 0;
-      type === 'SELL' ? i >= 0 : i < quotes.length;
-      type === 'SELL' ? i-- : i++
+      let i = type === 'BUY' ? 0 : quotes.length - 1;
+      type === 'BUY' ? i < quotes.length : i >= 0;
+      type === 'BUY' ? i++ : i--
     ) {
-      if (type === 'SELL') {
-        // For SELL quotes, calculate totals from the bottom up
-        runningTotal += quotes[quotes.length - 1 - i].size;
-      } else {
-        // For BUY quotes, calculate totals from the top down
-        runningTotal += quotes[i].size;
-      }
+      running += quotes[i].size;
+
       processedQuotes[i] = {
         ...processedQuotes[i],
-        total: runningTotal,
+        total: running,
       };
     }
 
-    if (runningTotal > maxTotal) setMaxTotal(runningTotal);
-    
+    return { processedQuotesWithTotals: processedQuotes, runningTotal: running };
+  }, [quotes, type]);
 
-    return processedQuotes;
-  }, [quotes, type, maxTotal, setMaxTotal]);
+  useEffect(() => {
+    if (runningTotal > maxTotal) {
+      setMaxTotal(runningTotal);
+    }
+  }, [runningTotal, maxTotal, setMaxTotal]);
 
   return processedQuotesWithTotals.map((quote, index) => (
-    <QuoteTableRow
-      key={index}
-      quote={quote}
-      type={type}
-    />
+    <QuoteTableRow key={index} quote={quote} type={type} />
   ));
 };
 
