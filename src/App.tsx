@@ -40,11 +40,11 @@ function App() {
   );
 }const QuoteTableHeader = () => (
   <>
-    <div className="justify-self-center p-1 text-center font-[11px] text-[#8698AA]">
+    <div className="justify-self-center p-1 text-center font-[11px] text-brand-quoteHeaderText">
       Price (USD)
     </div>
-    <div className="justify-self-end p-1 text-right font-[11px] text-[#8698AA]">Size</div>
-    <div className="justify-self-end p-1 text-right font-[11px] text-[#8698AA]">Total</div>
+    <div className="justify-self-end p-1 text-right font-[11px] text-brand-quoteHeaderText">Size</div>
+    <div className="justify-self-end p-1 text-right font-[11px] text-brand-quoteHeaderText">Total</div>
   </>
 );
 
