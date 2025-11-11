@@ -2,6 +2,7 @@ import { useState } from 'react';
 import QuoteTableRowGroup from './QuoteTableRowGroup';
 import type { Quote } from './types';
 import { MaxTotalContext } from './context';
+import LastPrice from './LastPrice';
 
 const SELL_MOCK_QUOTES: Quote[] = [
   { price: 10123.45, size: 3 },
@@ -30,7 +31,7 @@ function App() {
           <div className="grid grid-cols-3 gap-0">
             <QuoteTableHeader />
             <QuoteTableRowGroup quotes={SELL_MOCK_QUOTES} type="SELL" />
-            <div className="h-2" />
+            <LastPrice />
             <QuoteTableRowGroup quotes={BUY_MOCK_QUOTES} type="BUY" />
           </div>
         </div>
