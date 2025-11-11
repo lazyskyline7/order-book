@@ -28,7 +28,7 @@ function App() {
       <div className="flex items-center justify-center">
         <div className="w-[320px]">
           <div className="border-b border-[#8698aa20] p-2 text-xl font-semibold">Order Book</div>
-          <div className="grid grid-cols-3 gap-0">
+          <div className="grid grid-cols-[2fr_1fr_3fr] gap-0.5">
             <QuoteTableHeader />
             <QuoteTableRowGroup quotes={SELL_MOCK_QUOTES} type="SELL" />
             <LastPrice />
