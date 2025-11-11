@@ -1,22 +1,43 @@
-import QuoteTableRow from './QuoteTableRow';
+import { useState } from 'react';
+import QuoteTableRowGroup from './QuoteTableRowGroup';
+import type { Quote } from './types';
+import { MaxTotalContext } from './context';
+
+const SELL_MOCK_QUOTES: Quote[] = [
+  { price: 10123.45, size: 3 },
+  { price: 10122.0, size: 4 },
+  { price: 10120.75, size: 5 },
+  { price: 10119.5, size: 2 },
+  { price: 10118.25, size: 6 },
+];
+
+const BUY_MOCK_QUOTES: Quote[] = [
+  { price: 10117.0, size: 5 },
+  { price: 10115.75, size: 3 },
+  { price: 10114.5, size: 4 },
+  { price: 10113.25, size: 2 },
+  { price: 10112.0, size: 7 },
+];
 
 function App() {
+  const [maxTotal, setMaxTotal] = useState(0);
+
   return (
-    <div className="flex items-center justify-center">
-      <div className="w-[320px]">
-        <div className="border-b border-[#8698aa20] p-2 text-xl font-semibold">Order Book</div>
-        <div className="grid grid-cols-3 gap-0">
-          <QuoteTableHeader />
-          <QuoteTableRow price={10123.45} size={3} total={3} type="BUY" />
-          <QuoteTableRow price={10122.0} size={4} total={4} type="BUY" />
-          <QuoteTableRow price={10120.75} size={5} total={5} type="BUY" />
+    <MaxTotalContext.Provider value={{ maxTotal, setMaxTotal }}>
+      <div className="flex items-center justify-center">
+        <div className="w-[320px]">
+          <div className="border-b border-[#8698aa20] p-2 text-xl font-semibold">Order Book</div>
+          <div className="grid grid-cols-3 gap-0">
+            <QuoteTableHeader />
+            <QuoteTableRowGroup quotes={SELL_MOCK_QUOTES} type="SELL" />
+            <div className="h-2" />
+            <QuoteTableRowGroup quotes={BUY_MOCK_QUOTES} type="BUY" />
+          </div>
         </div>
       </div>
-    </div>
+    </MaxTotalContext.Provider>
   );
-}
-
-const QuoteTableHeader = () => (
+}const QuoteTableHeader = () => (
   <>
     <div className="justify-self-center p-1 text-center font-[11px] text-[#8698AA]">
       Price (USD)
