@@ -1,61 +1,69 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useWebSocket } from './hooks/useWebSocket';
 import { formatNumber } from './utils';
-import type { Direction } from './types';
+import type { Direction, RawLastPriceMessage } from './types';
 import { ArrowDownIcon, ArrowUpIcon } from './icons';
-
-interface TradeData {
-  data?: Array<{ price: number }>;
-}
 
 const PAYLOAD = {
   op: 'subscribe',
   args: ['tradeHistoryApi:BTCPFC'],
 } as const;
 
-const LastPrice = () => {
-  const { isConnected, sendMessage, lastMessage } = useWebSocket('wss://ws.btse.com/ws/futures', {
-    reconnectDelay: 3000,
-  });
+const directionTextStyles: Record<Direction, string> = {
+  UP: 'text-brand-buyPriceText',
+  DOWN: 'text-brand-sellPriceText',
+  UNCHANGED: 'text-brand-text',
+} as const;
 
-  const [direction, setDirection] = useState<Direction>('UP');
-  const prevPriceRef = useRef<number | null>(null);
+const directionBgStyles: Record<Direction, string> = {
+  UP: 'bg-brand-flashGreenBg',
+  DOWN: 'bg-brand-flashRedBg',
+  UNCHANGED: 'bg-brand-flashNeutralBg',
+} as const;
+
+const LastPrice = () => {
+  const { isConnected, sendMessage, lastMessage } = useWebSocket<RawLastPriceMessage>(
+    'wss://ws.btse.com/ws/futures',
+    {
+      connectDelay: 100,
+    }
+  );
+  const prevPriceRef = useRef<number>(null);
+  const [direction, setDirection] = useState<Direction>('UNCHANGED');
+
+  const lastPrice = useMemo(() => lastMessage?.data?.[0].price ?? null, [lastMessage]);
 
   useEffect(() => {
     if (!isConnected) return;
     sendMessage(PAYLOAD);
   }, [isConnected, sendMessage]);
 
-  const price = useMemo(() => {
-    const data = lastMessage as TradeData | null;
-    const value = data?.data?.[0]?.price;
-    return value !== undefined ? value : null;
-  }, [lastMessage]);
-
   useEffect(() => {
-    if (price === null) return;
+    if (lastPrice === null) return;
 
     const prev = prevPriceRef.current;
     if (prev !== null) {
-      if (price > prev) {
+      if (lastPrice > prev) {
         setDirection('UP');
-      } else if (price < prev) {
+      } else if (lastPrice < prev) {
         setDirection('DOWN');
+      } else {
+        setDirection('UNCHANGED');
       }
     }
     // store current price for next comparison
-    prevPriceRef.current = price;
-  }, [price]);
+    prevPriceRef.current = lastPrice;
+  }, [lastPrice]);
 
   return (
     <div
-      className={`col-span-3 py-2 ${direction === 'UP' ? 'bg-brand-flashGreenBg' : 'bg-brand-flashRedBg'} flex items-center justify-center`}
+      className={`col-span-3 py-2 ${directionBgStyles[direction]} flex items-center justify-center`}
     >
-      {price !== null ? (
+      {lastPrice !== null ? (
         <div
-          className={`${direction === 'UP' ? 'text-brand-buyPriceText' : 'text-brand-sellPriceText'} flex items-center justify-center gap-0.5`}
+          className={`${directionTextStyles[direction]} flex items-center justify-center gap-0.5`}
         >
-          <div className="text-2xl font-semibold">{formatNumber(price)}</div>
+          <div className="text-2xl font-semibold">{formatNumber(lastPrice)}</div>
           <div>
             {direction === 'UP' && <ArrowUpIcon />}
             {direction === 'DOWN' && <ArrowDownIcon />}

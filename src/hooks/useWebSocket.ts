@@ -6,20 +6,24 @@ interface UseWebSocketOptions {
   connectDelay?: number;
 }
 
-interface UseWebSocketReturn {
+interface UseWebSocketReturn<T> {
   isConnected: boolean;
   error: string | null;
-  lastMessage: unknown;
+  lastMessage: T | null;
   sendMessage: (data: unknown) => void;
 }
 
-export const useWebSocket = (
+export const useWebSocket = <T>(
   url: string,
-  { reconnectDelay = 3000, retry = 5, connectDelay = 100 }: UseWebSocketOptions
-): UseWebSocketReturn => {
+  { reconnectDelay = 3000, retry = 5, connectDelay = 0 }: UseWebSocketOptions = {
+    reconnectDelay: 3000,
+    retry: 5,
+    connectDelay: 0,
+  }
+): UseWebSocketReturn<T> => {
   const [isConnected, setIsConnected] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [lastMessage, setLastMessage] = useState<unknown>(null);
+  const [lastMessage, setLastMessage] = useState<T | null>(null);
 
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectAttempts = useRef(0);
@@ -40,17 +44,16 @@ export const useWebSocket = (
       };
 
       ws.onmessage = (event) => {
-        let parsed: unknown = event.data;
+        const data: unknown = event.data;
 
-        if (typeof event.data === 'string') {
+        if (typeof data === 'string') {
           try {
-            parsed = JSON.parse(event.data);
+            const parsed = JSON.parse(data) as T;
+            setLastMessage(parsed);
           } catch {
-            parsed = event.data;
+            setError('Failed to parse WebSocket message as JSON');
           }
         }
-
-        setLastMessage(parsed);
       };
 
       ws.onerror = (event) => {

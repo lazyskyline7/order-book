@@ -1,10 +1,10 @@
 import { useMemo, useContext, useEffect, type FC } from 'react';
 import QuoteTableRow from './QuoteTableRow';
 
-import type { Quote, QuoteType } from './types';
+import type { Quote, QuoteSide } from './types';
 import { MaxTotalContext } from './context';
 
-const QuoteTableRowGroup: FC<{ quotes: Quote[]; type: QuoteType }> = ({ quotes, type }) => {
+const QuoteTableRowGroup: FC<{ quotes: Quote[]; side: QuoteSide }> = ({ quotes, side }) => {
   const { maxTotal, setMaxTotal } = useContext(MaxTotalContext);
 
   const { processedQuotesWithTotals, runningTotal } = useMemo(() => {
@@ -14,9 +14,9 @@ const QuoteTableRowGroup: FC<{ quotes: Quote[]; type: QuoteType }> = ({ quotes, 
     }));
     let running = 0;
     for (
-      let i = type === 'BUY' ? 0 : quotes.length - 1;
-      type === 'BUY' ? i < quotes.length : i >= 0;
-      type === 'BUY' ? i++ : i--
+      let i = side === 'BUY' ? 0 : quotes.length - 1;
+      side === 'BUY' ? i < quotes.length : i >= 0;
+      side === 'BUY' ? i++ : i--
     ) {
       running += quotes[i].size;
 
@@ -27,7 +27,7 @@ const QuoteTableRowGroup: FC<{ quotes: Quote[]; type: QuoteType }> = ({ quotes, 
     }
 
     return { processedQuotesWithTotals: processedQuotes, runningTotal: running };
-  }, [quotes, type]);
+  }, [quotes, side]);
 
   useEffect(() => {
     if (runningTotal > maxTotal) {
@@ -36,7 +36,7 @@ const QuoteTableRowGroup: FC<{ quotes: Quote[]; type: QuoteType }> = ({ quotes, 
   }, [runningTotal, maxTotal, setMaxTotal]);
 
   return processedQuotesWithTotals.map((quote, index) => (
-    <QuoteTableRow key={index} quote={quote} type={type} />
+    <QuoteTableRow key={index} quote={quote} side={side} />
   ));
 };
 

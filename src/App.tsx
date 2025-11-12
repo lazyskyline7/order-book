@@ -3,6 +3,7 @@ import QuoteTableRowGroup from './QuoteTableRowGroup';
 import type { Quote } from './types';
 import { MaxTotalContext } from './context';
 import LastPrice from './LastPrice';
+import useOrderBook from './hooks/useOrderBook';
 
 const SELL_MOCK_QUOTES: Quote[] = [
   { price: 10123.45, size: 3 },
@@ -30,9 +31,9 @@ function App() {
           <div className="border-b border-[#8698aa20] p-2 text-xl font-semibold">Order Book</div>
           <div className="grid grid-cols-[2fr_1fr_3fr] gap-0.5">
             <QuoteTableHeader />
-            <QuoteTableRowGroup quotes={SELL_MOCK_QUOTES} type="SELL" />
+            <QuoteTableRowGroup quotes={SELL_MOCK_QUOTES} side="SELL" />
             <LastPrice />
-            <QuoteTableRowGroup quotes={BUY_MOCK_QUOTES} type="BUY" />
+            <QuoteTableRowGroup quotes={BUY_MOCK_QUOTES} side="BUY" />
           </div>
         </div>
       </div>
