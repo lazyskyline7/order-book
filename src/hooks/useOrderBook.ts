@@ -1,8 +1,9 @@
 import { useEffect, useMemo } from 'react';
 import { useWebSocket } from './useWebSocket';
+import type { RawOrderBookMessage } from '../types';
 
 const useOrderBook = () => {
-  const { sendMessage, lastMessage, error, isConnected } = useWebSocket(
+  const { sendMessage, lastMessage, error, isConnected } = useWebSocket<RawOrderBookMessage>(
     'wss://ws.btse.com/ws/oss/futures',
     {
       connectDelay: 100,

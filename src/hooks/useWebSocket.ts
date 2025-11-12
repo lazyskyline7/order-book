@@ -6,6 +6,21 @@ interface UseWebSocketOptions {
   connectDelay?: number;
 }
 
+interface SubscribeEvent {
+  event: 'subscribe';
+  channel: string[];
+}
+const isSubscribeEvent = (data: any): data is SubscribeEvent => {
+  return data && data.event === 'subscribe' && Array.isArray(data.channel);
+};
+interface UnsubscribeEvent {
+  event: 'unsubscribe';
+  channel: string[];
+}
+const isUnsubscribeEvent = (data: any): data is UnsubscribeEvent => {
+  return data && data.event === 'unsubscribe' && Array.isArray(data.channel);
+};
+
 interface UseWebSocketReturn<T> {
   isConnected: boolean;
   error: string | null;
@@ -24,6 +39,7 @@ export const useWebSocket = <T>(
   const [isConnected, setIsConnected] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastMessage, setLastMessage] = useState<T | null>(null);
+  const [isSubscribed, setIsSubscribed] = useState(false);
 
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectAttempts = useRef(0);
@@ -37,7 +53,6 @@ export const useWebSocket = <T>(
       const ws = new WebSocket(url);
 
       ws.onopen = () => {
-        console.log(`WebSocket connected to ${url}`);
         setIsConnected(true);
         setError(null);
         reconnectAttempts.current = 0;
@@ -48,8 +63,14 @@ export const useWebSocket = <T>(
 
         if (typeof data === 'string') {
           try {
-            const parsed = JSON.parse(data) as T;
-            setLastMessage(parsed);
+            const parsed = JSON.parse(data);
+            if (isSubscribeEvent(parsed)) {
+              setIsSubscribed(true);
+            } else if (isUnsubscribeEvent(parsed)) {
+              setIsSubscribed(false);
+            } else {
+              setLastMessage(parsed as T);
+            }
           } catch {
             setError('Failed to parse WebSocket message as JSON');
           }
@@ -57,12 +78,11 @@ export const useWebSocket = <T>(
       };
 
       ws.onerror = (event) => {
-        console.error('WebSocket error event:', event);
-        setError('WebSocket connection failed (check network, CORS, or endpoint)');
+        console.error(`[webSocket error event] ${event}`);
+        setError(`[webSocket error event] ${event}`);
       };
 
       ws.onclose = () => {
-        console.log(`WebSocket disconnected from ${url}`);
         setIsConnected(false);
         wsRef.current = null;
 

@@ -9,14 +9,16 @@ export type Quote = {
 
 export type RawLastPriceMessage = {
   topic: 'tradeHistoryApi';
-  data: Array<{
-    symbol: 'BTCPFC';
-    side: QuoteSide;
-    size: number;
-    price: number;
-    tradeId: number;
-    timestamp: number;
-  }>;
+  data: [
+    {
+      symbol: 'BTCPFC';
+      side: QuoteSide;
+      size: number;
+      price: number;
+      tradeId: number;
+      timestamp: number;
+    },
+  ];
 };
 
 export type OrderBookData = {
@@ -26,10 +28,6 @@ export type OrderBookData = {
   };
 };
 
-/**
- * Raw message shape observed from the BTSE feed (sample provided in #sym:a).
- * Note: prices and sizes are strings in the raw payload (e.g. ["103325.0","30500"]).
- */
 export type RawOrderBookMessage = {
   topic: string;
   data: {
@@ -37,7 +35,7 @@ export type RawOrderBookMessage = {
     asks: Array<[string, string]>;
     seqNum: number;
     prevSeqNum: number;
-    type: 'snapshot' | 'update'; // e.g. 'snapshot' or 'update'
+    type: 'snapshot' | 'update';
     symbol: 'BTCPFC';
     timestamp: number;
   };
