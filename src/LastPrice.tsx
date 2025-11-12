@@ -2,24 +2,19 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useWebSocket } from './hooks/useWebSocket';
 import { formatNumber } from './utils';
 import type { Direction, RawLastPriceMessage } from './types';
-import { ArrowDownIcon, ArrowUpIcon } from './icons';
+import { ArrowDownIcon } from './icons';
 
 const PAYLOAD = {
   op: 'subscribe',
   args: ['tradeHistoryApi:BTCPFC'],
 } as const;
 
-const directionTextStyles: Record<Direction, string> = {
-  UP: 'text-brand-buyPriceText',
-  DOWN: 'text-brand-sellPriceText',
-  UNCHANGED: 'text-brand-text',
+const directionStyles: Record<Direction, string> = {
+  UP: 'text-brand-buyPriceText bg-brand-flashGreenBg',
+  DOWN: 'text-brand-sellPriceText bg-brand-flashRedBg',
+  UNCHANGED: 'text-brand-text bg-brand-flashNeutralBg',
 } as const;
 
-const directionBgStyles: Record<Direction, string> = {
-  UP: 'bg-brand-flashGreenBg',
-  DOWN: 'bg-brand-flashRedBg',
-  UNCHANGED: 'bg-brand-flashNeutralBg',
-} as const;
 
 const LastPrice = () => {
   const { isConnected, sendMessage, lastMessage } = useWebSocket<RawLastPriceMessage>(
@@ -57,15 +52,15 @@ const LastPrice = () => {
 
   return (
     <div
-      className={`col-span-3 py-2 ${directionBgStyles[direction]} flex items-center justify-center`}
+      className={`col-span-3 py-2 ${directionStyles[direction]} flex items-center justify-center transition-colors duration-300`}
     >
       {lastPrice !== null ? (
         <div
-          className={`${directionTextStyles[direction]} flex items-center justify-center gap-0.5`}
+          className="flex items-center justify-center gap-0.5"
         >
           <div className="text-2xl font-semibold">{formatNumber(lastPrice)}</div>
           <div>
-            {direction === 'UP' && <ArrowUpIcon />}
+            {direction === 'UP' && <ArrowDownIcon className="rotate-180" />}
             {direction === 'DOWN' && <ArrowDownIcon />}
           </div>
         </div>
