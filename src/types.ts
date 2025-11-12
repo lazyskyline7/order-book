@@ -1,10 +1,11 @@
-export type QuoteSide = 'BUY' | 'SELL';
+export type QuoteType = 'BID' | 'ASK';
 
 export type Direction = 'UP' | 'DOWN' | 'UNCHANGED';
 
 export type Quote = {
   price: number;
   size: number;
+  total: number;
 };
 
 export type RawLastPriceMessage = {
@@ -12,7 +13,7 @@ export type RawLastPriceMessage = {
   data: [
     {
       symbol: 'BTCPFC';
-      side: QuoteSide;
+      side: 'BUY' | 'SELL';
       size: number;
       price: number;
       tradeId: number;
@@ -22,20 +23,21 @@ export type RawLastPriceMessage = {
 };
 
 export type OrderBookData = {
-  data?: {
-    bids: Array<[number, number]>;
-    asks: Array<[number, number]>;
-  };
+  asks: Array<Quote>;
+  bids: Array<Quote>;
 };
+
+// A raw quote is represented as a tuple: [price, size]
+export type RawQuote = [string, string];
 
 export type RawOrderBookMessage = {
   topic: string;
   data: {
-    bids: Array<[string, string]>;
-    asks: Array<[string, string]>;
+    bids: Array<RawQuote>;
+    asks: Array<RawQuote>;
     seqNum: number;
     prevSeqNum: number;
-    type: 'snapshot' | 'update';
+    type: 'snapshot' | 'delta';
     symbol: 'BTCPFC';
     timestamp: number;
   };

@@ -1,6 +1,7 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import { useWebSocket } from './useWebSocket';
-import type { RawOrderBookMessage } from '../types';
+import type { OrderBookData, RawOrderBookMessage } from '../types';
+import { processRawQuotes } from '../utils';
 
 const useOrderBook = () => {
   const { sendMessage, lastMessage, error, isConnected } = useWebSocket<RawOrderBookMessage>(
@@ -9,23 +10,33 @@ const useOrderBook = () => {
       connectDelay: 100,
     }
   );
+  const [orderBookData, setOrderBookData] = useState<OrderBookData | null>(null);
+
+  useEffect(() => {
+    if (!isConnected || !lastMessage) return;
+
+    if (lastMessage.data.type === 'snapshot') {
+      const asks = processRawQuotes(lastMessage.data.asks, 'ASK', 8);
+      const bids = processRawQuotes(lastMessage.data.bids, 'BID', 8);
+
+      setOrderBookData({ asks, bids });
+    }
+    if (lastMessage.data.type === 'delta' && orderBookData) {
+        // handle updates
+    }
+  }, [lastMessage]);
 
   useEffect(() => {
     if (!isConnected) return;
-    const payload = {
+    sendMessage({
       op: 'subscribe',
       args: ['update:BTCPFC'],
-    } as const;
-    sendMessage(payload);
+    });
   }, [isConnected, sendMessage]);
 
-  const orderBookMessage = useMemo(() => {
-    if (!lastMessage) return null;
-    console.log('Order Book Message:', lastMessage);
-    return lastMessage;
-  }, [lastMessage]);
+  // TODO handle resubscription
 
-  return { orderBookMessage, error };
+  return { orderBookData, error };
 };
 
 export default useOrderBook;
