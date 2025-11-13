@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useWebSocket } from './useWebSocket';
 import type { OrderBookData, RawOrderBookMessage } from '../types';
-import { processRawQuotes } from '../utils';
+import { mergeQuotes, processRawQuotes } from '../utils';
 
 const useOrderBook = () => {
   const { sendMessage, lastMessage, error, isConnected } = useWebSocket<RawOrderBookMessage>(
@@ -21,8 +21,13 @@ const useOrderBook = () => {
 
       setOrderBookData({ asks, bids });
     }
-    if (lastMessage.data.type === 'delta' && orderBookData) {
-        // handle updates
+    if (lastMessage.data.type === 'delta') {
+      setOrderBookData((prevData) => {
+        if (!prevData) return prevData;
+        const asks = mergeQuotes(prevData.asks, lastMessage.data.asks, 'ASK', 8);
+        const bids = mergeQuotes(prevData.bids, lastMessage.data.bids, 'BID', 8);
+        return { asks, bids };
+      });
     }
   }, [lastMessage]);
 
