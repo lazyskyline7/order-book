@@ -70,15 +70,15 @@ const QuoteTableRow: FC<{
       className={`col-span-3 grid grid-cols-subgrid font-semibold transition-colors hover:bg-brand-quoteRowHoverBg ${isRowUpdated ? (type === 'ASK' ? 'bg-brand-flashRedBg' : 'bg-brand-flashGreenBg') : ''}`}
     >
       <div
-        className={`p-1 text-center ${type === 'ASK' ? 'text-brand-sellPriceText' : 'text-brand-buyPriceText'}`}
+        className={`p-1 text-center tabular-nums ${type === 'ASK' ? 'text-brand-sellPriceText' : 'text-brand-buyPriceText'}`}
       >
         {formatNumber(Number.parseFloat(quote.price), {
           minimumFractionDigits: 1,
           maximumFractionDigits: 1,
         })}
       </div>
-      <div className="p-1 text-right">{formatNumber(quote.size)}</div>
-      <div className="relative z-[2] p-1 text-right">
+      <div className="p-1 text-right tabular-nums">{formatNumber(quote.size)}</div>
+      <div className="relative z-[2] p-1 text-right tabular-nums">
         {formatNumber(quote.total)}
         <div
           className={`absolute inset-y-1/2 right-1 z-[1] h-5 -translate-y-1/2 transition-colors ${getBarColorClass(
@@ -92,7 +92,4 @@ const QuoteTableRow: FC<{
   );
 };
 
-export default memo(QuoteTableRow, (prev, next) => {
-  // Only re-render if price or size changes (ignore total changes)
-  return prev.quote.price === next.quote.price && prev.quote.size === next.quote.size;
-});
+export default memo(QuoteTableRow);

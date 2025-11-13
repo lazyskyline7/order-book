@@ -51,45 +51,52 @@ export const mergeQuotes = (
   limit?: number
 ): Quote[] => {
   const quotes = [...currentQuotes];
+  let needSort = false;
   deltaQuotes.forEach(([price, sizeStr]) => {
     const size = Number.parseFloat(sizeStr);
 
     const index = quotes.findIndex((quote) => quote.price === price);
     if (index !== -1) {
-      // Update existing quote
       if (size === 0) {
         // Remove quote if size is zero
         quotes.splice(index, 1);
-      } else {
+      } else if (quotes[index].size !== size) {
+        // Only update if size actually changed
         quotes[index].size = size;
       }
-    } else {
-      // Add new quote
-      if (size > 0) {
-        quotes.push({ price, size, total: 0 });
-      }
+    } else if (size > 0) {
+      quotes.push({ price, size, total: 0 });
+      needSort = true;
     }
   });
 
-  // Sort quotes in descending order by price
-  quotes.sort((a, b) => Number.parseFloat(b.price) - Number.parseFloat(a.price));
+  if (needSort) {
+    quotes.sort((a, b) => Number.parseFloat(b.price) - Number.parseFloat(a.price));
+  }
 
-  // Recalculate totals
+  // Recalculate totals, reusing objects where total hasn't changed
   let acc = 0;
   const n = limit && limit > 0 ? Math.min(limit, quotes.length) : quotes.length;
   const quotesToReturn: Quote[] = new Array(n);
 
   if (type === 'ASK') {
     for (let i = n - 1; i >= 0; i--) {
-      const { size } = quotes[i];
-      acc += size;
-      quotesToReturn[i] = { ...quotes[i], total: acc };
+      acc += quotes[i].size;
+      // Only create new object if total actually changed
+      if (quotes[i].total !== acc) {
+        quotesToReturn[i] = { ...quotes[i], total: acc };
+      } else {
+        quotesToReturn[i] = quotes[i];
+      }
     }
   } else {
     for (let i = 0; i < n; i++) {
-      const { size } = quotes[i];
-      acc += size;
-      quotesToReturn[i] = { ...quotes[i], total: acc };
+      acc += quotes[i].size;
+      if (quotes[i].total !== acc) {
+        quotesToReturn[i] = { ...quotes[i], total: acc };
+      } else {
+        quotesToReturn[i] = quotes[i];
+      }
     }
   }
 

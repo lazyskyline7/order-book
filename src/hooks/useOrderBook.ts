@@ -31,7 +31,6 @@ const useOrderBook = () => {
           op: 'subscribe',
           args: ['update:BTCPFC'],
         });
-        setOrderBookData(null);
         lastSeqNumRef.current = null;
         return;
       }
