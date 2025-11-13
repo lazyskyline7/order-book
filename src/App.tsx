@@ -3,6 +3,7 @@ import { TotalSumContext } from './context';
 import LastPrice from './LastPrice';
 import useOrderBook from './hooks/useOrderBook';
 import QuoteTableRow from './QuoteTableRow';
+import QuoteTableHeader from './QuoteTableHeader';
 
 function App() {
   const { orderBookData } = useOrderBook();
@@ -17,10 +18,10 @@ function App() {
   }, [orderBookData]);
 
   return (
-    <TotalSumContext.Provider value={totalSum}>
-      <div className="flex items-center justify-center">
-        <div className="w-[320px]">
-          <div className="border-b border-[#8698aa20] p-2 text-xl font-semibold">Order Book</div>
+    <div className="flex items-center justify-center">
+      <div className="w-[320px]">
+        <div className="border-b border-[#8698aa20] p-2 text-xl font-semibold">Order Book</div>
+        <TotalSumContext.Provider value={totalSum}>
           <div className="grid grid-cols-[110px_80px_126px] gap-0.5">
             <QuoteTableHeader />
             {orderBookData &&
@@ -33,23 +34,10 @@ function App() {
                 <QuoteTableRow key={quote.price} quote={quote} type="BID" />
               ))}
           </div>
-        </div>
+        </TotalSumContext.Provider>
       </div>
-    </TotalSumContext.Provider>
+    </div>
   );
 }
-const QuoteTableHeader = () => (
-  <>
-    <div className="justify-self-center p-1 text-center font-[11px] text-brand-quoteHeaderText">
-      Price (USD)
-    </div>
-    <div className="justify-self-end p-1 text-right font-[11px] text-brand-quoteHeaderText">
-      Size
-    </div>
-    <div className="justify-self-end p-1 text-right font-[11px] text-brand-quoteHeaderText">
-      Total
-    </div>
-  </>
-);
 
 export default App;

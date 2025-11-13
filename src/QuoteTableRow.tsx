@@ -17,9 +17,6 @@ const QuoteTableRow: FC<{
   quote: Quote;
   type: QuoteType;
 }> = ({ quote, type }) => {
-  const totalSum = useContext(TotalSumContext);
-  const barWidth = `${(quote.total / totalSum) * 100}%`;
-
   // transient flash state when this row receives an update
   const [isRowUpdated, setIsRowUpdated] = useState(false);
   const [isSizeChanged, setIsSizeChanged] = useState<Direction>('UNCHANGED');
@@ -78,16 +75,29 @@ const QuoteTableRow: FC<{
         })}
       </div>
       <div className="p-1 text-right tabular-nums">{formatNumber(quote.size)}</div>
-      <div className="relative z-[2] p-1 text-right tabular-nums">
-        {formatNumber(quote.total)}
-        <div
-          className={`absolute inset-y-1/2 right-1 z-[1] h-5 -translate-y-1/2 transition-colors ${getBarColorClass(
-            type,
-            isSizeChanged
-          )}`}
-          style={{ width: barWidth }}
-        />
-      </div>
+      <TotalData total={quote.total} type={type} isSizeChanged={isSizeChanged} />
+    </div>
+  );
+};
+
+const TotalData: FC<{ total: number; type: QuoteType; isSizeChanged: Direction }> = ({
+  total,
+  type,
+  isSizeChanged,
+}) => {
+  const totalSum = useContext(TotalSumContext);
+  const barWidth = `${(total / totalSum) * 100}%`;
+
+  return (
+    <div className="relative z-[2] p-1 text-right tabular-nums">
+      {formatNumber(total)}
+      <div
+        className={`absolute inset-y-1/2 right-1 z-[1] h-5 -translate-y-1/2 transition-colors ${getBarColorClass(
+          type,
+          isSizeChanged
+        )}`}
+        style={{ width: barWidth }}
+      />
     </div>
   );
 };

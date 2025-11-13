@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useWebSocket } from './hooks/useWebSocket';
 import { formatNumber } from './utils';
 import type { Direction, RawLastPriceMessage } from './types';
@@ -71,4 +71,4 @@ const LastPrice = () => {
   );
 };
 
-export default LastPrice;
+export default memo(LastPrice);
