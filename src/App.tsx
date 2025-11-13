@@ -24,13 +24,13 @@ function App() {
           <div className="grid grid-cols-[2fr_1fr_3fr] gap-0.5">
             <QuoteTableHeader />
             {orderBookData &&
-              orderBookData.asks.map((quote, index) => (
-                <QuoteTableRow key={index} quote={quote} type="ASK" />
+              orderBookData.asks.map((quote) => (
+                <QuoteTableRow key={quote.price} quote={quote} type="ASK" />
               ))}
             <LastPrice />
             {orderBookData &&
-              orderBookData.bids.map((quote, index) => (
-                <QuoteTableRow key={index} quote={quote} type="BID" />
+              orderBookData.bids.map((quote) => (
+                <QuoteTableRow key={quote.price} quote={quote} type="BID" />
               ))}
           </div>
         </div>

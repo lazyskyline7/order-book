@@ -3,7 +3,7 @@ export type QuoteType = 'BID' | 'ASK';
 export type Direction = 'UP' | 'DOWN' | 'UNCHANGED';
 
 export type Quote = {
-  price: number;
+  price: string;
   size: number;
   total: number;
 };

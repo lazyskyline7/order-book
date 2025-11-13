@@ -1,12 +1,15 @@
 import type { Quote, QuoteType, RawQuote } from './types';
 
+const formatterCache = new Map<string, Intl.NumberFormat>();
 export const formatNumber = (value: number, options?: Intl.NumberFormatOptions) => {
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
-    // For non-finite numbers, fall back to built-in string conversion
-    return String(value);
+  if (typeof value !== 'number' || !Number.isFinite(value)) return String(value);
+  const key = JSON.stringify(options ?? {});
+  let fmt = formatterCache.get(key);
+  if (!fmt) {
+    fmt = new Intl.NumberFormat('en-US', options);
+    formatterCache.set(key, fmt);
   }
-
-  return new Intl.NumberFormat('en-US', options).format(value);
+  return fmt.format(value);
 };
 
 // Raw quotes are in descending order
@@ -20,22 +23,18 @@ export const processRawQuotes = (
   const quotes: Quote[] = new Array(n);
   let acc = 0;
 
-  if (type === 'BID') {
-    for (let i = 0; i < n; i++) {
-      const [priceStr, sizeStr] = rawQuotes[i];
-      let price = Number.parseFloat(priceStr);
+  if (type === 'ASK') {
+    for (let i = n - 1; i >= 0; i--) {
+      const [price, sizeStr] = rawQuotes[i];
       let size = Number.parseFloat(sizeStr);
-      price = Number.isFinite(price) ? price : 0;
       size = Number.isFinite(size) ? size : 0;
       acc += size;
       quotes[i] = { price, size, total: acc };
     }
   } else {
-    for (let i = n - 1; i >= 0; i--) {
-      const [priceStr, sizeStr] = rawQuotes[i];
-      let price = Number.parseFloat(priceStr);
+    for (let i = 0; i < n; i++) {
+      const [price, sizeStr] = rawQuotes[i];
       let size = Number.parseFloat(sizeStr);
-      price = Number.isFinite(price) ? price : 0;
       size = Number.isFinite(size) ? size : 0;
       acc += size;
       quotes[i] = { price, size, total: acc };
@@ -52,8 +51,7 @@ export const mergeQuotes = (
   limit?: number
 ): Quote[] => {
   const quotes = [...currentQuotes];
-  deltaQuotes.forEach(([priceStr, sizeStr]) => {
-    const price = Number.parseFloat(priceStr);
+  deltaQuotes.forEach(([price, sizeStr]) => {
     const size = Number.parseFloat(sizeStr);
 
     const index = quotes.findIndex((quote) => quote.price === price);
@@ -74,21 +72,21 @@ export const mergeQuotes = (
   });
 
   // Sort quotes in descending order by price
-  quotes.sort((a, b) => b.price - a.price);
+  quotes.sort((a, b) => Number.parseFloat(b.price) - Number.parseFloat(a.price));
 
   // Recalculate totals
   let acc = 0;
   const n = limit && limit > 0 ? Math.min(limit, quotes.length) : quotes.length;
   const quotesToReturn: Quote[] = new Array(n);
 
-  if (type === 'BID') {
-    for (let i = 0; i < n; i++) {
+  if (type === 'ASK') {
+    for (let i = n - 1; i >= 0; i--) {
       const { size } = quotes[i];
       acc += size;
       quotesToReturn[i] = { ...quotes[i], total: acc };
     }
   } else {
-    for (let i = n - 1; i >= 0; i--) {
+    for (let i = 0; i < n; i++) {
       const { size } = quotes[i];
       acc += size;
       quotesToReturn[i] = { ...quotes[i], total: acc };
