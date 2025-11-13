@@ -39,7 +39,6 @@ export const useWebSocket = <T>(
   const [isConnected, setIsConnected] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastMessage, setLastMessage] = useState<T | null>(null);
-  const [isSubscribed, setIsSubscribed] = useState(false);
 
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectAttempts = useRef(0);
@@ -63,13 +62,9 @@ export const useWebSocket = <T>(
 
         if (typeof data === 'string') {
           try {
-            const parsed = JSON.parse(data);
-            if (isSubscribeEvent(parsed)) {
-              setIsSubscribed(true);
-            } else if (isUnsubscribeEvent(parsed)) {
-              setIsSubscribed(false);
-            } else {
-              setLastMessage(parsed as T);
+            const parsed: T | SubscribeEvent | UnsubscribeEvent = JSON.parse(data);
+            if (!isSubscribeEvent(parsed) && !isUnsubscribeEvent(parsed)) {
+              setLastMessage(parsed);
             }
           } catch {
             setError('Failed to parse WebSocket message as JSON');
