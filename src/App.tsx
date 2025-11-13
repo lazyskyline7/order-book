@@ -21,7 +21,7 @@ function App() {
       <div className="flex items-center justify-center">
         <div className="w-[320px]">
           <div className="border-b border-[#8698aa20] p-2 text-xl font-semibold">Order Book</div>
-          <div className="grid grid-cols-[2fr_1fr_3fr] gap-0.5">
+          <div className="grid grid-cols-[110px_80px_126px] gap-0.5">
             <QuoteTableHeader />
             {orderBookData &&
               orderBookData.asks.map((quote) => (
