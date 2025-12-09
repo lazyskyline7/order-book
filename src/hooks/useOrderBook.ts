@@ -18,38 +18,39 @@ const useOrderBook = () => {
 
     const { seqNum, prevSeqNum, type } = lastMessage.data;
 
-    // Check sequence continuity for delta updates
-    if (type === 'delta' && lastSeqNumRef.current !== null) {
-      if (prevSeqNum !== lastSeqNumRef.current) {
-        console.warn('Sequence mismatch, re-subscribing...');
-        // Unsubscribe and re-subscribe
-        sendMessage({
-          op: 'unsubscribe',
-          args: ['update:BTCPFC'],
-        });
-        sendMessage({
-          op: 'subscribe',
-          args: ['update:BTCPFC'],
-        });
-        lastSeqNumRef.current = null;
-        return;
-      }
-    }
-
     if (type === 'snapshot') {
       const asks = processRawQuotes(lastMessage.data.asks, 'ASK', 8);
       const bids = processRawQuotes(lastMessage.data.bids, 'BID', 8);
       setOrderBookData({ asks, bids });
       lastSeqNumRef.current = seqNum;
-    } else if (type === 'delta') {
-      setOrderBookData((prevData) => {
-        if (!prevData) return prevData;
-        const asks = mergeQuotes(prevData.asks, lastMessage.data.asks, 'ASK', 8);
-        const bids = mergeQuotes(prevData.bids, lastMessage.data.bids, 'BID', 8);
-        return { asks, bids };
-      });
-      lastSeqNumRef.current = seqNum;
+      return;
     }
+
+    if (lastSeqNumRef.current === null) return;
+
+    // Check sequence continuity for delta updates
+
+    if (prevSeqNum !== lastSeqNumRef.current) {
+      console.warn('Sequence mismatch, re-subscribing...');
+      // Unsubscribe and re-subscribe
+      sendMessage({
+        op: 'unsubscribe',
+        args: ['update:BTCPFC'],
+      });
+      sendMessage({
+        op: 'subscribe',
+        args: ['update:BTCPFC'],
+      });
+      lastSeqNumRef.current = null;
+      return;
+    }
+    setOrderBookData((prevData) => {
+      if (!prevData) return prevData;
+      const asks = mergeQuotes(prevData.asks, lastMessage.data.asks, 'ASK', 8);
+      const bids = mergeQuotes(prevData.bids, lastMessage.data.bids, 'BID', 8);
+      return { asks, bids };
+    });
+    lastSeqNumRef.current = seqNum;
   }, [lastMessage, sendMessage]);
 
   useEffect(() => {
